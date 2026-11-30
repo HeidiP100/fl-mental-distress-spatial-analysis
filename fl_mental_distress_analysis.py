@@ -34,7 +34,7 @@ def calculate_vif(predictors: pd.DataFrame) -> pd.DataFrame:
         vif_rows.append({"Feature": col, "VIF": vif_val})
     return pd.DataFrame(vif_rows)
 
-# Load census data and extract
+# Load census data and extract standardized tract FIPS and numeric columns
 def load_acs_csv(csv_path: str, cols_to_keep: list[str]) -> pd.DataFrame:
     """Load unzipped Census *-Data.csv file, drop label row, build TractFIPS."""
     acs_raw: pd.DataFrame = pd.read_csv(csv_path, dtype=str, low_memory=False)
@@ -83,6 +83,7 @@ def main() -> None:
 
     # Load ACS CSVs, compute predictors, and merge to fl_df
     dp04_df: pd.DataFrame = load_acs_csv(dp04_csv, ["DP04_0141PE", "DP04_0142PE"])
+    # Combine both cost-burdened percentage columns into one measure and fill missing values before summing
     dp04_df["housing_cost_burden"] = (
         dp04_df["DP04_0141PE"].fillna(0.0) + dp04_df["DP04_0142PE"].fillna(0.0)
     )
@@ -100,6 +101,7 @@ def main() -> None:
         columns={"S1501_C02_014E": "pct_high_school_edu"}
     )
 
+    # Keep only census tracts that appear in all five ACS tables
     acs_merged: pd.DataFrame = (
         dp04_df[[tract_id_col, "housing_cost_burden"]]
         .merge(s0101_df[[tract_id_col, "median_age"]], on=tract_id_col, how="inner")
@@ -119,6 +121,7 @@ def main() -> None:
     df_clean: pd.DataFrame = fl_df[[tract_id_col, target_col] + available_features].dropna().copy()
 
     # Binary target: 1 if or above 75th percentile (top 25%) mental distress, else 0
+    # Flag tracts at of above the 75th percentile as high frequent mental distress (1) vs. lower (0)
     q75: float = float(df_clean[target_col].quantile(0.75))
     df_clean["high_fmd"] = (df_clean[target_col] >= q75).astype(int)
 
@@ -171,7 +174,8 @@ def main() -> None:
     spatial_df: gpd.GeoDataFrame = gdf.merge(df_clean, on=tract_id_col, how="inner")
 
     # Standardize Queen contiguity spatial weights
-    w: Queen =  Queen.from_dataframe(spatial_df, use_index=False)
+    w: Queen = Queen.from_dataframe(spatial_df, use_index=False)
+    # Row-standardize weights so each tract's neighbors sum to 1
     w.transform = "r"
 
     # Compute Moran's I
