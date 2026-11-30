@@ -4,6 +4,9 @@ This repository contains the Python analysis script and cleaned datasets used to
 
 The analysis evaluates neighborhood socioeconomic predictors including poverty rate, housing cost burden, unemployment rate, high school education attainment percentage, and median age. It checks multicollinearity using Variance Inflation Factors, fits an eighty-twenty train-test logistic regression model, reports odds ratios, accuracy, precision, recall, F1-score, ROC-AUC, and a confusion matrix plot, and evaluates spatial clustering of crude mental distress prevalence across neighboring census tracts using Global Moran's I with row-standardized Queen contiguity spatial weights. 
 
+## Submission
+This repository is submitted as a final project containing the analysis script and cleaned datasets.
+
 # Scripts 
 The main script in this repository is "fl_mental_distress_analysis.py", which has a function to calculate Variance Inflation Factors, a function to load and format the ACS CSV files, and a main section that runs the full analysis and spatial check. 
 
