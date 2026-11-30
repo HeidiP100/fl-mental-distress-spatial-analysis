@@ -183,6 +183,14 @@ def main() -> None:
     print(f"Moran's I: {mi.I:.4f}")
     print(f"p-value: {mi.p_sim:.4f}")
 
+    # Save a Florida tract map of high frequent mental distress
+    ax = spatial_df.plot(column="high_fmd", legend=True, figsize=(6, 6))
+    ax.set_title("High Frequent Mental Distress in Florida Tracts")
+    plt.axis("off")
+    plt.tight_layout()
+    plt.savefig("fl_fmd_map.png", dpi=300)
+    plt.show()
+
 if __name__ == "__main__":
     main()
 
